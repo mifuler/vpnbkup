@@ -47,16 +47,30 @@ def load_vault():
         raise ValueError('VAULT_PASSWORD must contain exactly 32 characters')
     factory = BytesIOFactory(MAX_TEXT + 1)
     with SevenZipFile(Path(__file__).with_name('vault.7z'), password=password) as archive:
-        entries = archive.list()
-        if sorted(x.filename for x in entries) != ['totp.txt', 'vault.txt']:
-            raise ValueError('Archive must contain only totp.txt and vault.txt')
-        if any(x.is_directory or x.uncompressed is None or x.uncompressed > MAX_TEXT for x in entries):
-            raise ValueError('Invalid archive member or size')
+        selected = {}
+        for entry in archive.list():
+            if entry.is_directory:
+                continue
+            parts = entry.filename.replace('\\', '/').split('/')
+            parts = [part for part in parts if part not in ('', '.')]
+            if not parts or '..' in parts:
+                continue
+            name = parts[-1]
+            if name not in ('vault.txt', 'totp.txt'):
+                continue
+            depth = len(parts) - 1
+            if name not in selected or depth < selected[name][0]:
+                selected[name] = (depth, entry)
+        if len(selected) != 2:
+            raise ValueError('Archive must contain vault.txt and totp.txt')
+        entries = [entry for _, entry in selected.values()]
+        if any(x.uncompressed is None or x.uncompressed > MAX_TEXT for x in entries):
+            raise ValueError('Invalid archive member size')
         if not archive.needs_password():
             raise ValueError('Vault archive must be encrypted')
-        archive.extractall(factory=factory)
+        archive.extract(targets=[x.filename for x in entries], factory=factory)
     def read(name):
-        stream = factory.get(name)
+        stream = factory.get(selected[name][1].filename)
         stream.seek(0)
         return stream.read()
     keys = []
