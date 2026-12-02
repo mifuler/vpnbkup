@@ -43,8 +43,8 @@ def decode_text(data):
 
 def load_vault():
     password = os.environ['VAULT_PASSWORD']
-    if len(password) != 32:
-        raise ValueError('VAULT_PASSWORD must contain exactly 32 characters')
+    if not password:
+        raise ValueError('VAULT_PASSWORD must not be empty')
     factory = BytesIOFactory(MAX_TEXT + 1)
     with SevenZipFile(Path(__file__).with_name('vault.7z'), password=password) as archive:
         selected = {}
@@ -176,4 +176,11 @@ def index():
         f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
         "connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
     )
+    return response
+
+
+@app.get('/base64')
+def base64_page():
+    response = make_response(Path(__file__).with_name('bs64.html').read_text(encoding='utf-8'))
+    response.headers['Content-Security-Policy'] = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     return response

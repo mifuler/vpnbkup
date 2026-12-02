@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base64</title>
+<style>
+body{margin:0 auto;padding:16px;max-width:720px;font:16px/1.5 system-ui,sans-serif;box-sizing:border-box}
+input[type=file]{display:block;width:100%;margin-bottom:12px}
+#b{min-height:120px;padding:10px;border:1px solid #ccc;border-radius:6px;background:#fff;word-break:break-all;overflow:auto}
+#b:focus{outline:none;border-color:#4a90d9}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{flex:1 1 calc(50% - 4px);padding:12px;font-size:16px;border:1px solid #ccc;border-radius:6px;background:#f5f5f5;cursor:pointer}
+button:active{background:#e0e0e0}
+</style>
+</head>
+<body>
+<input type="file" id="f">
+<div id="b" contenteditable="true"></div>
+<div class="bar">
+<button id="en">编码BASE64</button>
+<button id="de">解码BASE64</button>
+<button id="cp">复制</button>
+<button id="cl">清空</button>
+</div>
+<script>
+var b=document.getElementById('b'),f=document.getElementById('f'),ph='';
+function txt(){return b.innerText===ph?'':b.innerText}
+function set(t){b.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+function b64(u){var s='',c=0x8000;for(var i=0;i<u.length;i+=c)s+=String.fromCharCode.apply(null,u.subarray(i,i+c));return btoa(s)}
+f.onchange=function(){var file=f.files[0];if(!file)return;var r=new FileReader();r.onload=function(){set(b64(new Uint8Array(r.result)))};r.readAsArrayBuffer(file)};
+b.onfocus=function(){if(b.innerText===ph)b.innerHTML=''};
+b.onblur=function(){if(!txt())b.innerText=ph};
+document.getElementById('en').onclick=function(){var t=txt();if(!t)return alert('请输入内容');set(b64(new TextEncoder().encode(t)))};
+document.getElementById('de').onclick=function(){try{set(new TextDecoder().decode(Uint8Array.from(atob(txt().replace(/\s/g,'')),function(c){return c.charCodeAt(0)})))}catch(e){alert('解码失败')}};
+document.getElementById('cp').onclick=function(){var t=txt();function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}if(navigator.clipboard)navigator.clipboard.writeText(t).catch(fb);else fb()};
+document.getElementById('cl').onclick=function(){b.innerHTML='';f.value='';b.innerText=ph};
+</script>
+</body>
+</html>
