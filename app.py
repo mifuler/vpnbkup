@@ -154,7 +154,7 @@ PAGE = '''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <style nonce="NONCE">
 *{box-sizing:border-box}body{margin:0;padding:16px;background:#fff;color:#222;font:16px system-ui,sans-serif}main{max-width:850px;margin:0 auto}form{max-width:460px;margin:15vh auto 0}input,textarea,button{font:inherit;border:1px solid #aaa;border-radius:5px;padding:10px;color:inherit;background:#fff}input,textarea{width:100%}textarea{display:block;resize:vertical;min-height:120px;height:34vh;font-family:monospace;white-space:pre-wrap;overflow-wrap:anywhere}button{cursor:pointer;background:#f2f2f2;min-height:42px;width:100%}button:active{background:#ddd}button:disabled{opacity:.55}.row{display:flex;gap:8px;margin:8px 0 16px}[hidden]{display:none!important}#err{color:#b00020;min-height:1.5em}
 </style></head><body><main>
-<form id="login" autocomplete="off"><input id="password" type="password" autocomplete="off" aria-label="密码或双动态验证码" autofocus required><div class="row"><button id="submit" type="submit">解锁</button></div><div id="err" role="status"></div></form>
+<form id="login" autocomplete="off"><input id="password" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" aria-label="密码或双动态验证码" autofocus required><div class="row"><button id="submit" type="submit">解锁</button></div><div id="err" role="status"></div></form>
 <section id="vault" hidden><textarea id="text" readonly aria-label="私人文本" spellcheck="false"></textarea><div class="row"><button id="copy">复制</button></div><textarea id="convert" aria-label="Base64转换文本" spellcheck="false" autocomplete="off"></textarea><div class="row"><button id="encode">编码BASE64</button><button id="decode">解码BASE64</button></div></section>
 </main><script nonce="NONCE">
 const $=id=>document.getElementById(id);let deadline=0,timer=0,epoch=0,rawText='';
@@ -179,7 +179,7 @@ def index():
     return response
 
 
-@app.get('/base64')
+@app.get('/base')
 def base64_page():
     response = make_response(Path(__file__).with_name('bs64.html').read_text(encoding='utf-8'))
     response.headers['Content-Security-Policy'] = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
